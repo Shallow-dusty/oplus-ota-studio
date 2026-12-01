@@ -104,6 +104,23 @@ class RemoteZipAndMetadataTest {
         }
     }
 
+    @Test fun `accepts raw bytes mislabeled UTF-8 by OPlus CDN but still rejects actual encodings`() = runBlocking<Unit> {
+        MockWebServer().apply { start() }.use { server ->
+            fun range(start: Int, end: Int, encoding: String, body: ByteArray) =
+                MockResponse.Builder().code(206).addHeader("Content-Range", "bytes $start-$end/4")
+                    .addHeader("Content-Encoding", encoding).body(Buffer().write(body)).build()
+            server.enqueue(range(0, 0, "UTF-8", byteArrayOf(0)))
+            val raw = byteArrayOf(0, 0xff.toByte(), 0x80.toByte())
+            server.enqueue(range(1, 3, "utf-8", raw))
+            server.enqueue(range(1, 3, "gzip", raw))
+            server.enqueue(range(1, 3, "UTF-8", byteArrayOf(0)))
+            val reader = HttpRangeReader(OkHttpClient(), server.url("/ota.zip").toString())
+            assertEquals(4L, reader.length())
+            assertArrayEquals(raw, reader.readRange(1, 3))
+            repeat(2) { assertInstanceOf(IOException::class.java, runCatching { reader.readRange(1, 3) }.exceptionOrNull()) }
+        }
+    }
+
     private fun le(size: Int, fill: ByteBuffer.() -> Unit): ByteArray =
         ByteBuffer.allocate(size).order(ByteOrder.LITTLE_ENDIAN).apply(fill).array()
 }

@@ -23,17 +23,13 @@
     <string name="querying">Checking…</string>
     <string name="history">Query history</string>
     <string name="clear_history">Clear history</string>
-    <string name="history_entry">%1$s · %2$s · %3$s</string>
     <string name="history_failed">Could not save changes to history.</string>
     <string name="invalid_request">Check the OTA version and advanced options.</string>
     <string name="no_update">No update found for this configuration.</string>
     <string name="query_network_error">Could not reach the OTA server. Check your connection and retry.</string>
     <string name="query_protocol_error">The OTA response is invalid or could not be decrypted.</string>
     <string name="query_server_error">OTA server returned code %1$s. %2$s</string>
-    <string name="result">Update found</string>
     <string name="ota_version_value">OTA version: %1$s</string>
-    <string name="os_version">OS version: %1$s</string>
-    <string name="android_version">Android: %1$s</string>
     <string name="security_patch">Security patch: %1$s</string>
     <string name="published_time">Published: %1$s</string>
     <string name="build_time">Built: %1$s</string>
@@ -79,6 +75,30 @@
     <string name="partition_missing_hash">Missing image size or SHA-256.</string>
     <string name="partition_hash_mismatch">SHA-256 mismatch. The incomplete file was removed.</string>
     <string name="extraction_failed">Extraction failed. Check the link, connection and free space.</string>
+    <string name="hero_title">Find firmware</string>
+    <string name="hero_description">Find official updates and extract just what you need.</string>
+    <string name="hero_eyebrow">FIRMWARE WORKBENCH</string>
+    <string name="taste_short">Early</string>
+    <string name="query_region">Region</string>
+    <string name="query_channel">Channel</string>
+    <string name="unofficial">Unofficial utility</string>
+    <string name="available_update">UPDATE FOUND</string>
+    <string name="firmware_details">Firmware details</string>
+    <string name="link_title">CDN link</string>
+    <string name="link_not_ready">Resolve this package to enable download and extraction.</string>
+    <string name="link_show_url">Show full URL</string>
+    <string name="link_hide_url">Hide full URL</string>
+    <string name="recent_hint">Tap a previous query to reuse it.</string>
+    <plurals name="partition_count">
+        <item quantity="one">%1$d partition</item>
+        <item quantity="other">%1$d partitions</item>
+    </plurals>
+    <string name="partition_subtitle">Extract a single image without downloading the full ZIP.</string>
+    <string name="log_subtitle">Release notes from the update provider.</string>
+    <string name="log_loading">Loading release notes…</string>
+    <string name="partition_loading">Reading payload manifest…</string>
+    <string name="history_entry_meta">%1$s · %2$s</string>
+    <string name="dynamic_colors">Use wallpaper colors</string>
     <string-array name="region_names">
         <item>Mainland China</item>
         <item>Europe</item>

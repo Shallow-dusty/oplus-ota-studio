@@ -55,7 +55,10 @@ class HttpRangeReader(private val client: OkHttpClient, url: String) {
             if (size == null || parts[1].toLongOrNull() != offset || parts[2].toLongOrNull() != end ||
                 size <= end || (expectedSize != null && size != expectedSize)
             ) throw IOException("Invalid Content-Range")
-            if (!response.header("Content-Encoding", "identity").equals("identity", true)) {
+            // The OPlus CDN sends raw bytes but mislabels their encoding as a charset.
+            // Range boundaries and body length are still validated independently.
+            val encoding = response.header("Content-Encoding")?.trim() ?: "identity"
+            if (!encoding.equals("identity", true) && !encoding.equals("UTF-8", true)) {
                 throw IOException("Range response is not identity encoded")
             }
             val declaredLength = response.body.contentLength()

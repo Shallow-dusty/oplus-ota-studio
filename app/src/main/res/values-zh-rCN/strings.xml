@@ -23,17 +23,13 @@
     <string name="querying">查询中…</string>
     <string name="history">查询历史</string>
     <string name="clear_history">清空历史</string>
-    <string name="history_entry">%1$s · %2$s · %3$s</string>
     <string name="history_failed">无法保存历史记录的更改。</string>
     <string name="invalid_request">请检查 OTA 版本号与高级参数。</string>
     <string name="no_update">该配置暂无可用更新。</string>
     <string name="query_network_error">无法连接 OTA 服务器，请检查网络后重试。</string>
     <string name="query_protocol_error">OTA 响应格式无效或解密失败。</string>
     <string name="query_server_error">OTA 服务器返回代码 %1$s。%2$s</string>
-    <string name="result">发现更新</string>
     <string name="ota_version_value">OTA 版本号：%1$s</string>
-    <string name="os_version">系统版本：%1$s</string>
-    <string name="android_version">Android 版本：%1$s</string>
     <string name="security_patch">安全补丁：%1$s</string>
     <string name="published_time">发布时间：%1$s</string>
     <string name="build_time">构建时间：%1$s</string>
@@ -79,6 +75,29 @@
     <string name="partition_missing_hash">缺少镜像大小或 SHA-256。</string>
     <string name="partition_hash_mismatch">SHA-256 校验失败，已清除未完成的文件。</string>
     <string name="extraction_failed">提取失败，请检查链接、网络与可用空间。</string>
+    <string name="hero_title">查找固件</string>
+    <string name="hero_description">查询官方更新，按需提取分区。</string>
+    <string name="hero_eyebrow">固件工作台</string>
+    <string name="taste_short">尝鲜</string>
+    <string name="query_region">地区</string>
+    <string name="query_channel">更新通道</string>
+    <string name="unofficial">非官方工具</string>
+    <string name="available_update">发现更新</string>
+    <string name="firmware_details">固件详情</string>
+    <string name="link_title">CDN 直链</string>
+    <string name="link_not_ready">解析成功后即可下载或提取分区。</string>
+    <string name="link_show_url">查看完整网址</string>
+    <string name="link_hide_url">收起完整网址</string>
+    <string name="recent_hint">点击历史记录即可回填查询参数。</string>
+    <plurals name="partition_count">
+        <item quantity="other">%1$d 个分区</item>
+    </plurals>
+    <string name="partition_subtitle">按需提取单个镜像，无需下载整包。</string>
+    <string name="log_subtitle">来自更新服务的版本说明。</string>
+    <string name="log_loading">正在读取更新说明…</string>
+    <string name="partition_loading">正在读取分区清单…</string>
+    <string name="history_entry_meta">%1$s · %2$s</string>
+    <string name="dynamic_colors">跟随壁纸配色</string>
     <string-array name="region_names">
         <item>中国大陆</item>
         <item>欧洲</item>
