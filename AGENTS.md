@@ -1,7 +1,12 @@
 # OPlus OTA Studio — Project Instructions
 
-This file is loaded automatically by ZCode in every session working in this repo.
-Authoritative spec lives in `docs/superpowers/specs/2026-06-29-oplus-ota-studio-design.md`.
+The authoritative spec is [v2-lite requirements](docs/specs/v2-lite-requirements.md). The old seven-module design is historical.
+
+## Architecture and verification
+
+- Keep exactly two Gradle modules: `:core-ota` (pure JVM, no Android dependencies) and `:app` (single-screen Compose Material 3). Dependencies go from app to core only.
+- Use system DownloadManager for full packages and MediaStore for shared images on Android 10+. Do not introduce Room, WorkManager, KSP, Go/gomobile, or a third-party download engine.
+- Run `./gradlew :core-ota:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace`. See [README.md](README.md#build-and-test) for the local SDK and JDK setup.
 
 ## Git Commit Strategy
 
@@ -36,3 +41,4 @@ Authoritative spec lives in `docs/superpowers/specs/2026-06-29-oplus-ota-studio-
 - Stage with explicit paths (`git add <files>`), not `git add -A`, so unrelated edits don't leak into a commit.
 - Before committing, run `git status` + `git diff --cached --stat` to confirm the staged set is exactly one logical unit.
 - If `git status` shows unrelated changes, leave them unstaged for a later commit.
+- Sign commits with the configured Git SSH signing agent. If signing is unavailable, leave the verified slice staged for the main session. Never bypass signing. Do not push or operate remote PRs as part of the v2-lite refactor.
