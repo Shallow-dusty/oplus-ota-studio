@@ -1,12 +1,12 @@
 package dev.shallowdusty.oplusotastudio
 
 import android.content.Context
-import androidx.core.text.HtmlCompat
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.shallowdusty.oplusotastudio.data.PartitionSaver
 import dev.shallowdusty.oplusotastudio.data.QueryHistoryStore
 import dev.shallowdusty.oplusotastudio.data.otaHistoryDataStore
+import dev.shallowdusty.oplusotastudio.data.updateLogText
 import dev.shallowdusty.oplusotastudio.device.DeviceProperties
 import dev.shallowdusty.oplusotastudio.ota.DownloadUrlResolver
 import dev.shallowdusty.oplusotastudio.ota.HttpRangeReader
@@ -45,8 +45,7 @@ class OtaAppContainer(context: Context) {
             val body = source.readString(response.body.contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8)
             val isHtml = response.body.contentType()?.subtype.equals("html", true) ||
                 body.trimStart().startsWith('<')
-            if (isHtml) HtmlCompat.fromHtml(body, HtmlCompat.FROM_HTML_MODE_COMPACT).toString().trim()
-            else body.trim()
+            updateLogText(body, isHtml)
         }
     }
 }
