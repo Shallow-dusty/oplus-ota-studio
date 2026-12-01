@@ -48,6 +48,10 @@ internal fun ResultCard(
     val busy = state.extracting != null
     val manifestTime = state.manifest?.maxTimestamp?.takeIf { it in 1..253402300799L }?.let(Instant::ofEpochSecond)
     val packet = update.components.getOrNull(state.selectedPacket)
+    val versionLabel = update.versionName ?: state.resultVersion
+    val regionSuffix = FirmwareRegionSuffix.find(versionLabel)
+    val versionTitle = regionSuffix?.let { versionLabel.substring(0, it.range.first).trimEnd() }
+        ?.takeIf(String::isNotEmpty) ?: versionLabel
     val os = update.osVersion?.takeIf { it.isNotBlank() }
     val android = update.androidVersion?.takeIf { it.isNotBlank() }?.let {
         if (it.startsWith("Android", ignoreCase = true)) it else "Android $it"
@@ -64,9 +68,9 @@ internal fun ResultCard(
                 IconTile(R.drawable.ic_layers, size = 44.dp)
                 Text(stringResource(R.string.available_update), style = MaterialTheme.typography.titleMedium, color = scheme.primary)
             }
-            Text(update.versionName ?: state.resultVersion, style = MaterialTheme.typography.headlineSmall)
+            Text(versionTitle, style = MaterialTheme.typography.headlineSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOfNotNull(os, android, size).forEach { StatusBadge(it) }
+                listOfNotNull(regionSuffix?.groupValues?.get(1), os, android, size).forEach { StatusBadge(it) }
             }
             if (update.components.size > 1) {
                 Text(stringResource(R.string.components), style = MaterialTheme.typography.titleSmall)
@@ -165,6 +169,9 @@ internal fun ResultCard(
         }
     }
 }
+
+// Keep a short build-region suffix together rather than wrapping a lone closing parenthesis.
+private val FirmwareRegionSuffix = Regex("""\s*\(([A-Z]{2}\d[A-Z0-9]*)\)$""")
 
 private fun Instant.displayTime(): String =
     DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss").withZone(ZoneId.systemDefault()).format(this)
