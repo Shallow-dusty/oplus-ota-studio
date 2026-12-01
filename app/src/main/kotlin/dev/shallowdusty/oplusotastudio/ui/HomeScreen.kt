@@ -20,10 +20,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.colorResource
@@ -31,6 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -99,7 +103,7 @@ fun HomeScreen(
             LazyColumn(
                 state = list, modifier = Modifier.widthIn(max = 620.dp).fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item(key = "intro") { StudioHero() }
                 item(key = "query") {
@@ -190,28 +194,55 @@ fun HomeScreen(
 
 @Composable
 private fun StudioHero() {
-    val mint = Color(0xFFA8EBCE)
-    val background = Brush.linearGradient(listOf(Color(0xFF13282C), Color(0xFF184337)))
+    val mint = Color(0xFFD3FEEA)
     BoxWithConstraints(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(background),
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge)
+            .background(Brush.linearGradient(listOf(Color(0xFF16272D), Color(0xFF123B33))))
+            .drawBehind {
+                val pitch = 14.dp.toPx()
+                val start = size.width * 0.56f
+                val grid = Color(0xFF79DFC0)
+                drawRect(Brush.radialGradient(
+                    colors = listOf(grid.copy(alpha = 0.15f), Color.Transparent),
+                    center = Offset(size.width * 0.82f, size.height * 0.50f),
+                    radius = size.width * 0.35f,
+                ))
+                val fade = Brush.horizontalGradient(
+                    colors = listOf(Color.Transparent, grid.copy(alpha = 0.14f)), startX = start, endX = size.width,
+                )
+                var y = pitch
+                while (y < size.height) {
+                    drawLine(fade, Offset(start, y), Offset(size.width, y))
+                    y += pitch
+                }
+                var x = start + pitch
+                while (x < size.width) {
+                    val alpha = (x - start) / (size.width - start) * 0.14f
+                    drawLine(grid.copy(alpha = alpha), Offset(x, 0f), Offset(x, size.height))
+                    x += pitch
+                }
+            },
     ) {
-        val showArt = maxWidth >= 285.dp
+        val showArt = maxWidth >= 282.dp && LocalDensity.current.fontScale <= 1.35f
         if (showArt) Image(
             painterResource(R.drawable.ota_hero), null,
-            Modifier.align(Alignment.CenterEnd).padding(end = 4.dp).width(116.dp).height(138.dp),
+            Modifier.align(Alignment.CenterEnd).padding(end = 5.dp).size(width = 124.dp, height = 128.dp),
             contentScale = ContentScale.Fit,
         )
         Column(
-            Modifier.fillMaxWidth().padding(start = 19.dp, end = if (showArt) 106.dp else 16.dp, top = 19.dp, bottom = 19.dp),
+            Modifier.fillMaxWidth().padding(start = 18.dp, end = if (showArt) 124.dp else 18.dp, top = 15.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(stringResource(R.string.hero_title), color = Color(0xFFF1FCF7), style = MaterialTheme.typography.headlineMedium)
-            Text(stringResource(R.string.hero_description), color = Color(0xFFD5E8DF), style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(3.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                StatusBadge(stringResource(R.string.hero_regions), Color(0xFF285043), mint)
-                StatusBadge(stringResource(R.string.hero_channels), Color(0xFF285043), mint)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(mint))
+                Text(
+                    stringResource(R.string.hero_eyebrow),
+                    color = mint,
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp),
+                )
             }
+            Text(stringResource(R.string.hero_title), color = Color(0xFFF4FCF9), style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.hero_description), color = Color(0xFFC1D8D0), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -227,8 +258,6 @@ private fun QueryCard(
     val form = state.form
     val focus = LocalFocusManager.current
     var advanced by rememberSaveable { mutableStateOf(false) }
-    var regionMenu by remember { mutableStateOf(false) }
-    val regionNames = stringArrayResource(R.array.region_names)
     val scheme = MaterialTheme.colorScheme
     val enabled = !state.querying
     val canSubmit = enabled && state.extracting == null && form.otaVersion.isNotBlank()
@@ -238,19 +267,21 @@ private fun QueryCard(
             onQuery()
         }
     }
-    StudioPanel {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconTile(R.drawable.ic_search, size = 44.dp)
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.lookup), style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(R.string.query_subtitle), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-            }
+    StudioPanel(padding = 16.dp, spacing = 8.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconTile(R.drawable.ic_search, size = 36.dp)
+            Text(stringResource(R.string.lookup), style = MaterialTheme.typography.titleMedium)
         }
         OutlinedTextField(
             value = form.otaVersion, onValueChange = { value -> edit { it.copy(otaVersion = value) } },
             modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.ota_version)) },
             singleLine = true, enabled = enabled, shape = MaterialTheme.shapes.medium,
-            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = scheme.surfaceContainer,
+                unfocusedContainerColor = scheme.surfaceContainer,
+                unfocusedBorderColor = scheme.outlineVariant,
+            ),
+            textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 0.sp),
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { submit() }),
             trailingIcon = if (form.otaVersion.isNotBlank()) {{
@@ -259,37 +290,30 @@ private fun QueryCard(
                 }
             }} else null,
         )
-        TextButton(onClick = { focus.clearFocus(); identifyDevice() }, enabled = enabled,
-            contentPadding = PaddingValues(horizontal = 8.dp)) {
-            GlyphLabel(R.drawable.ic_detect, stringResource(R.string.detect_device))
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(stringResource(R.string.query_region), style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant)
-            Box(Modifier.fillMaxWidth()) {
-                TonalRegionButton(
-                    stringResource(R.string.region_option, regionNames[form.region.ordinal], form.region.name), enabled,
-                    onClick = { regionMenu = true },
-                )
-                DropdownMenu(expanded = regionMenu, onDismissRequest = { regionMenu = false }) {
-                    OtaRegion.entries.forEach { region ->
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.region_option, regionNames[region.ordinal], region.name)) },
-                            trailingIcon = if (region == form.region) {{ Glyph(R.drawable.ic_check, size = 16.dp) }} else null,
-                            onClick = { regionMenu = false; edit { it.copy(region = region) } },
-                        )
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val compact = maxWidth >= 254.dp && LocalDensity.current.fontScale <= 1.25f
+            if (compact) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RegionSelector(form.region, enabled, compact = true, modifier = Modifier.weight(0.40f)) {
+                        region -> edit { it.copy(region = region) }
                     }
+                    ChannelSelector(form.mode, enabled, Modifier.weight(0.60f)) { mode -> edit { it.copy(mode = mode) } }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RegionSelector(form.region, enabled, compact = false) { region -> edit { it.copy(region = region) } }
+                    ChannelSelector(form.mode, enabled) { mode -> edit { it.copy(mode = mode) } }
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(stringResource(R.string.query_channel), style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant)
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                UpdateMode.entries.forEachIndexed { index, mode ->
-                    SegmentedButton(
-                        selected = form.mode == mode, onClick = { edit { it.copy(mode = mode) } },
-                        enabled = enabled, shape = SegmentedButtonDefaults.itemShape(index, UpdateMode.entries.size),
-                    ) { Text(stringResource(if (mode == UpdateMode.Stable) R.string.stable else R.string.taste)) }
-                }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            TextButton(onClick = { focus.clearFocus(); identifyDevice() }, enabled = enabled,
+                contentPadding = PaddingValues(horizontal = 7.dp)) {
+                GlyphLabel(R.drawable.ic_detect, stringResource(R.string.detect_device), size = 16.dp)
+            }
+            TextButton(onClick = { focus.clearFocus(); advanced = !advanced },
+                contentPadding = PaddingValues(horizontal = 7.dp)) {
+                GlyphLabel(R.drawable.ic_settings, stringResource(if (advanced) R.string.hide_advanced else R.string.show_advanced), size = 16.dp)
             }
         }
         AnimatedVisibility(advanced) {
@@ -325,12 +349,6 @@ private fun QueryCard(
                 Text(stringResource(R.string.querying))
             } else GlyphLabel(R.drawable.ic_search, stringResource(R.string.query))
         }
-        TextButton(
-            onClick = { focus.clearFocus(); advanced = !advanced },
-            modifier = Modifier.align(Alignment.CenterHorizontally), contentPadding = PaddingValues(horizontal = 10.dp),
-        ) {
-            GlyphLabel(R.drawable.ic_settings, stringResource(if (advanced) R.string.hide_advanced else R.string.show_advanced))
-        }
         state.queryMessage?.let { message ->
             val success = message.res == R.string.no_update
             Surface(
@@ -349,13 +367,64 @@ private fun QueryCard(
 }
 
 @Composable
-private fun TonalRegionButton(title: String, enabled: Boolean, onClick: () -> Unit) {
-    FilledTonalButton(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = enabled,
-        shape = MaterialTheme.shapes.medium, contentPadding = PaddingValues(horizontal = 13.dp)) {
-        Glyph(R.drawable.ic_region)
-        Spacer(Modifier.width(10.dp))
-        Text(title, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Glyph(R.drawable.ic_chevron, size = 18.dp)
+private fun RegionSelector(
+    selected: OtaRegion,
+    enabled: Boolean,
+    compact: Boolean,
+    modifier: Modifier = Modifier,
+    onSelect: (OtaRegion) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val names = stringArrayResource(R.array.region_names)
+    val current = stringResource(R.string.region_option, names[selected.ordinal], selected.name)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(stringResource(R.string.query_region), style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(Modifier.fillMaxWidth()) {
+            FilledTonalButton(
+                onClick = { expanded = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                enabled = enabled, shape = MaterialTheme.shapes.medium,
+                contentPadding = PaddingValues(horizontal = 9.dp),
+            ) {
+                Glyph(R.drawable.ic_region, description = if (compact) current else null, size = 16.dp)
+                Spacer(Modifier.width(6.dp))
+                Text(if (compact) selected.name else current, Modifier.weight(1f),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
+                Glyph(R.drawable.ic_chevron, size = 14.dp)
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                OtaRegion.entries.forEach { region ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.region_option, names[region.ordinal], region.name)) },
+                        trailingIcon = if (region == selected) {{ Glyph(R.drawable.ic_check, size = 16.dp) }} else null,
+                        onClick = { expanded = false; onSelect(region) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChannelSelector(selected: UpdateMode, enabled: Boolean, modifier: Modifier = Modifier, onSelect: (UpdateMode) -> Unit) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        val scheme = MaterialTheme.colorScheme
+        Text(stringResource(R.string.query_channel), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            UpdateMode.entries.forEachIndexed { index, mode ->
+                SegmentedButton(
+                    selected = selected == mode, onClick = { onSelect(mode) }, enabled = enabled,
+                    shape = SegmentedButtonDefaults.itemShape(index, UpdateMode.entries.size),
+                    colors = SegmentedButtonDefaults.colors(
+                        activeContainerColor = scheme.secondaryContainer,
+                        activeContentColor = scheme.onSecondaryContainer,
+                        activeBorderColor = scheme.outlineVariant,
+                        inactiveBorderColor = scheme.outlineVariant,
+                    ),
+                    icon = {}, contentPadding = PaddingValues(horizontal = 4.dp),
+                ) { Text(stringResource(if (mode == UpdateMode.Stable) R.string.stable else R.string.taste_short)) }
+            }
+        }
     }
 }
 

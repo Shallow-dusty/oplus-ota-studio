@@ -33,6 +33,8 @@ internal fun GlyphLabel(@DrawableRes icon: Int, text: String, size: Dp = 18.dp) 
 @Composable
 internal fun StudioPanel(
     modifier: Modifier = Modifier,
+    padding: Dp = 16.dp,
+    spacing: Dp = 10.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -42,7 +44,7 @@ internal fun StudioPanel(
         color = scheme.surfaceContainerLow,
         border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.65f)),
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+        Column(Modifier.padding(padding), verticalArrangement = Arrangement.spacedBy(spacing), content = content)
     }
 }
 

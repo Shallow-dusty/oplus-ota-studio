@@ -76,10 +76,9 @@
     <string name="partition_hash_mismatch">SHA-256 mismatch. The incomplete file was removed.</string>
     <string name="extraction_failed">Extraction failed. Check the link, connection and free space.</string>
     <string name="hero_title">Find firmware</string>
-    <string name="hero_description">Resolve OTA links and extract the partitions you need.</string>
-    <string name="hero_regions">12 regions</string>
-    <string name="hero_channels">2 channels</string>
-    <string name="query_subtitle">Enter an OTA version or use this device.</string>
+    <string name="hero_description">Find official updates and extract just what you need.</string>
+    <string name="hero_eyebrow">FIRMWARE WORKBENCH</string>
+    <string name="taste_short">Early</string>
     <string name="query_region">Region</string>
     <string name="query_channel">Channel</string>
     <string name="unofficial">Unofficial utility</string>

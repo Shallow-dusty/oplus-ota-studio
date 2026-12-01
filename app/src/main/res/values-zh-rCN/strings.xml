@@ -76,10 +76,9 @@
     <string name="partition_hash_mismatch">SHA-256 校验失败，已清除未完成的文件。</string>
     <string name="extraction_failed">提取失败，请检查链接、网络与可用空间。</string>
     <string name="hero_title">查找固件</string>
-    <string name="hero_description">查找官方更新，解析直链或按需提取分区。</string>
-    <string name="hero_regions">12 个地区</string>
-    <string name="hero_channels">双通道</string>
-    <string name="query_subtitle">输入 OTA 版本，或识别当前设备。</string>
+    <string name="hero_description">查询官方更新，按需提取分区。</string>
+    <string name="hero_eyebrow">固件工作台</string>
+    <string name="taste_short">尝鲜</string>
     <string name="query_region">地区</string>
     <string name="query_channel">更新通道</string>
     <string name="unofficial">非官方工具</string>

@@ -1,6 +1,7 @@
 package dev.shallowdusty.oplusotastudio.ui
 
 import android.text.format.Formatter
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
@@ -8,7 +9,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.shallowdusty.oplusotastudio.R
@@ -43,7 +46,7 @@ internal fun ResultCard(
         }
     }
     val expired = expiresAt?.let { !it.isAfter(now) } == true
-    val expiring = !expired && expiresAt?.let { Duration.between(now, it) <= Duration.ofMinutes(10) } == true
+    val expiring = !expired && expiresAt?.let { Duration.between(now, it) <= Duration.ofMinutes(2) } == true
     val usable = resolved != null && !expired
     val busy = state.extracting != null
     val manifestTime = state.manifest?.maxTimestamp?.takeIf { it in 1..253402300799L }?.let(Instant::ofEpochSecond)
@@ -62,15 +65,19 @@ internal fun ResultCard(
     val directUrl = resolved?.url
     LaunchedEffect(directUrl) { showUrl = false }
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         StudioPanel {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconTile(R.drawable.ic_layers, size = 44.dp)
-                Text(stringResource(R.string.available_update), style = MaterialTheme.typography.titleMedium, color = scheme.primary)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconTile(R.drawable.ic_layers, size = 32.dp)
+                Text(stringResource(R.string.available_update), Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall, color = scheme.primary)
+                regionSuffix?.groupValues?.get(1)?.let {
+                    StatusBadge(it, scheme.primaryContainer, scheme.onPrimaryContainer)
+                }
             }
             Text(versionTitle, style = MaterialTheme.typography.headlineSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOfNotNull(regionSuffix?.groupValues?.get(1), os, android, size).forEach { StatusBadge(it) }
+                listOfNotNull(os, android, size).forEach { StatusBadge(it) }
             }
             if (update.components.size > 1) {
                 Text(stringResource(R.string.components), style = MaterialTheme.typography.titleSmall)
@@ -87,38 +94,43 @@ internal fun ResultCard(
                     }
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                FilledTonalButton(onClick = onPartitions, enabled = usable || busy, shape = MaterialTheme.shapes.medium) {
-                    GlyphLabel(R.drawable.ic_layers, stringResource(R.string.view_partitions))
-                }
-                OutlinedButton(onClick = onLog, enabled = update.panelUrl != null || update.descriptionText != null,
-                    shape = MaterialTheme.shapes.medium) { GlyphLabel(R.drawable.ic_note, stringResource(R.string.update_log)) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(
+                    onClick = onPartitions, enabled = usable || busy, shape = MaterialTheme.shapes.medium,
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                ) { GlyphLabel(R.drawable.ic_layers, stringResource(R.string.view_partitions)) }
+                OutlinedButton(
+                    onClick = onLog, enabled = update.panelUrl != null || update.descriptionText != null,
+                    shape = MaterialTheme.shapes.medium, contentPadding = PaddingValues(horizontal = 12.dp),
+                ) { GlyphLabel(R.drawable.ic_note, stringResource(R.string.update_log)) }
             }
             HorizontalDivider(color = scheme.outlineVariant)
             TextButton(
-                onClick = { details = !details }, contentPadding = PaddingValues(horizontal = 6.dp),
+                onClick = { details = !details }, contentPadding = PaddingValues(horizontal = 2.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(R.string.firmware_details), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                Glyph(if (details) R.drawable.ic_close else R.drawable.ic_chevron, size = 18.dp)
+                Glyph(R.drawable.ic_chevron, Modifier.rotate(if (details) 180f else 0f), size = 17.dp)
             }
-            if (details) {
-                MonoText(stringResource(R.string.ota_version_value, state.resultVersion))
-                (state.metadata?.securityPatch ?: update.securityPatch ?: state.manifest?.securityPatchLevel)?.let {
-                    Text(stringResource(R.string.security_patch, it), style = MaterialTheme.typography.bodyMedium)
+            AnimatedVisibility(details) {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    MonoText(stringResource(R.string.ota_version_value, state.resultVersion))
+                    (state.metadata?.securityPatch ?: update.securityPatch ?: state.manifest?.securityPatchLevel)?.let {
+                        Text(stringResource(R.string.security_patch, it), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    update.publishedTime?.let { Text(stringResource(R.string.published_time, it.displayTime()), style = MaterialTheme.typography.bodyMedium) }
+                    (state.metadata?.buildTime ?: manifestTime)?.let {
+                        Text(stringResource(R.string.build_time, it.displayTime()), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    packet?.id?.let { MonoText(it) }
+                    packet?.md5?.let { MonoText(stringResource(R.string.md5, it)) }
                 }
-                update.publishedTime?.let { Text(stringResource(R.string.published_time, it.displayTime()), style = MaterialTheme.typography.bodyMedium) }
-                (state.metadata?.buildTime ?: manifestTime)?.let {
-                    Text(stringResource(R.string.build_time, it.displayTime()), style = MaterialTheme.typography.bodyMedium)
-                }
-                packet?.id?.let { MonoText(it) }
-                packet?.md5?.let { MonoText(stringResource(R.string.md5, it)) }
             }
         }
 
         StudioPanel {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconTile(R.drawable.ic_download)
+                IconTile(R.drawable.ic_download, size = 32.dp)
                 Text(stringResource(R.string.link_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 IconButton(onClick = { onResolve(state.selectedPacket) }, enabled = !state.resolving && !busy) {
                     Glyph(R.drawable.ic_refresh, description = stringResource(R.string.resolve_again))
@@ -139,31 +151,54 @@ internal fun ResultCard(
                 usable -> scheme.primaryContainer to scheme.onPrimaryContainer
                 else -> scheme.secondaryContainer to scheme.onSecondaryContainer
             }
-            StatusBadge(stringResource(linkStatus), container, content)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                StatusBadge(stringResource(linkStatus), container, content)
+                expiresAt?.let {
+                    Text(stringResource(R.string.expires_at, it.displayTime()), Modifier.align(Alignment.CenterVertically),
+                        style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                }
+            }
             if (directUrl == null) {
                 Text(stringResource(R.string.link_not_ready), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             } else {
-                Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = scheme.surfaceContainer) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        directUrl.toHttpUrlOrNull()?.host?.let { MonoText(it) }
-                        expiresAt?.let { Text(stringResource(R.string.expires_at, it.displayTime()), style = MaterialTheme.typography.bodySmall) }
-                        TextButton(onClick = { showUrl = !showUrl }, contentPadding = PaddingValues(horizontal = 0.dp)) {
-                            Text(stringResource(if (showUrl) R.string.link_hide_url else R.string.link_show_url))
-                        }
-                        if (showUrl) SelectionContainer { MonoText(directUrl) }
+                val host = directUrl.toHttpUrlOrNull()?.host ?: stringResource(R.string.link_title)
+                Surface(
+                    onClick = { showUrl = !showUrl },
+                    modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = scheme.surfaceContainer,
+                ) {
+                    Row(
+                        Modifier.heightIn(min = 48.dp).padding(horizontal = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    ) {
+                        Text(host, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                        Glyph(R.drawable.ic_chevron, Modifier.rotate(if (showUrl) 180f else 0f),
+                            description = stringResource(if (showUrl) R.string.link_hide_url else R.string.link_show_url), size = 17.dp)
+                    }
+                }
+                AnimatedVisibility(showUrl) {
+                    SelectionContainer {
+                        MonoText(directUrl, Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 3.dp))
                     }
                 }
             }
-            Button(onClick = { directUrl?.let(onDownload) }, enabled = usable,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = MaterialTheme.shapes.medium) {
-                GlyphLabel(R.drawable.ic_download, stringResource(R.string.system_download))
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { directUrl?.let(onCopy) }, enabled = usable, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                    GlyphLabel(R.drawable.ic_copy, stringResource(R.string.copy_link))
+            Row(
+                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Button(
+                    onClick = { directUrl?.let(onDownload) }, enabled = usable,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = MaterialTheme.shapes.medium,
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                ) { GlyphLabel(R.drawable.ic_download, stringResource(R.string.system_download)) }
+                FilledTonalIconButton(onClick = { directUrl?.let(onCopy) }, enabled = usable, modifier = Modifier.size(48.dp),
+                    shape = MaterialTheme.shapes.medium) {
+                    Glyph(R.drawable.ic_copy, description = stringResource(R.string.copy_link))
                 }
-                TextButton(onClick = { directUrl?.let(onBrowser) }, enabled = usable, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                    GlyphLabel(R.drawable.ic_external, stringResource(R.string.open_browser))
+                FilledTonalIconButton(onClick = { directUrl?.let(onBrowser) }, enabled = usable, modifier = Modifier.size(48.dp),
+                    shape = MaterialTheme.shapes.medium) {
+                    Glyph(R.drawable.ic_external, description = stringResource(R.string.open_browser))
                 }
             }
         }
