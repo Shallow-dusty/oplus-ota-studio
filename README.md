@@ -1,62 +1,46 @@
-# OPlus OTA Studio
+# OPlus OTA Studio · v2-lite
 
-A mobile-first OTA utility for OPlus / OnePlus devices: device detection, OTA
-profile setup, package lookup, resumable download, integrity verification, and
-clear status feedback — running entirely on the phone, no root required for the
-normal lookup/download flow.
+**Current baseline:** v2-lite replaces the v0.0 prototype and its seven-module design. The old implementation and design are retired and kept only for historical reference.
 
-> **Status:** v0.0 — revertable foundation (scaffold + domain contracts + UI
-> shell with fake bindings). Real protocol/download/storage implementations are
-> landing incrementally; see the design spec for the milestone roadmap.
+An unofficial native Android utility for OPPO, OnePlus, and realme OTA packages. Use it to:
+
+- Check for encrypted OTA updates across 12 regions and four server pools, on stable or early access channels. Detect the local OTA version or enter it manually.
+- Read package details and update notes, resolve the CDN link and its expiry, and copy it, open it in a browser, or hand the full ZIP to Android's DownloadManager.
+- Read OTA metadata and list `payload.bin` partitions over HTTP Range, including from ZIP64 archives. Extract a single partition from a full OTA and verify its SHA-256 before publishing the image.
+- Reuse up to 20 recent query configurations. Optional IMEI input is hashed on-device and excluded from history.
 
 ## Project layout
 
-The app is split into focused Gradle modules. The dependency direction is
-strictly one-way (lower layers never depend on higher layers):
+| Module | Responsibilities |
+|---|---|
+| `:core-ota` | Pure Kotlin/JVM: OTA protocol and cryptography, CDN link resolution, HTTP Range, ZIP64, metadata and payload parsing, partition extraction and hashing. |
+| `:app` | Native Material 3 (Compose) single screen; English and Simplified Chinese; local device detection, DataStore preferences, DownloadManager and system storage. |
 
-| Module | Layer | Role | Owner |
-|---|---|---|---|
-| `app` | shell | Android entry point, theme, navigation, DI wiring | frontend |
-| `feature-lookup` | feature | Device/profile screen + OTA query result screen | frontend |
-| `feature-downloads` | feature | Download queue, progress surface, file actions | frontend |
-| `core-model` | domain | Immutable domain models + service contracts (interfaces) | frontend |
-| `core-ota` | core | OTA request construction, response parsing, error mapping | backend |
-| `core-download` | core | Streaming download engine, range resume, checksum | backend |
-| `core-storage` | core | Room entities, DataStore preferences | backend |
+Only `:app` depends on `:core-ota`. The authoritative design is the [v2-lite requirements](docs/specs/v2-lite-requirements.md); see the [refactor plan](docs/plans/v2-lite-refactor-codex.md) for the implementation sequence.
 
-`core-model` defines the service contracts (`OtaLookupService`,
-`DownloadEngine`, `DeviceDetector`, `PackageRepository`); feature modules depend
-only on those interfaces, and `app` injects the implementation. During v0.0 the
-app injects **fake** implementations so the UI compiles and runs before the
-backend modules exist.
+## Files and limits
 
-## Design spec
+- **Android 10+**: extracted images appear in `Downloads/OPlusOTAStudio/<otaVersion>/<partition>.img`.
+- **Android 8–9**: images go to the app's external Downloads directory. The app displays the actual saved path. No storage permission is requested.
+- Range operations require a server that returns HTTP 206 for byte ranges. Partition extraction requires a stored `payload.bin`. It supports `REPLACE`, `REPLACE_BZ`, `REPLACE_XZ`, `ZERO`, and `DISCARD`; source-dependent delta operations are rejected.
+- Full package downloads use the system downloader or browser. The app does not flash, patch boot images, or require root. Hash checks cover image integrity; the app does not verify OPlus OTA signatures.
 
-The authoritative design and delivery plan lives at
-[`docs/superpowers/specs/2026-06-29-oplus-ota-studio-design.md`](docs/superpowers/specs/2026-06-29-oplus-ota-studio-design.md).
-Every architectural decision (protocol contract, device detection, download
-state machine, storage, error taxonomy, milestones) is documented there.
+## Build and test
 
-## Build
+Use JDK 17 or a compatible Android Studio JBR, Android SDK Platform 37.0 and Build Tools 36.0.0. The project uses Gradle Wrapper 9.6.1, AGP 9.2.1, Kotlin 2.4.0, `minSdk = 26`, and `targetSdk = 36`.
 
-Requires JDK 17 and Android SDK with Build Tools 36.0.0 and platform android-37.
-The Gradle wrapper is pinned to Gradle 9.6.1.
+On macOS with Android Studio and the SDK in their default locations:
 
 ```sh
-./gradlew assembleDebug      # build the app
-./gradlew test               # pure-JVM unit tests
-./gradlew lintDebug          # Android Lint (CI runs these three)
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$JAVA_HOME/bin:$PATH"
+
+./gradlew :core-ota:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
 ```
 
-> **detekt deferred.** No stable detekt release supports Kotlin 2.4.0 yet
-> (1.23.8 tops out at Kotlin 2.0.21; 2.0.0-alpha.5 supports 2.4.0 but is a
-> pre-release and excluded by the "no snapshot/alpha in main" rule). detekt
-> lands as a follow-up once a stable detekt supporting Kotlin 2.4.0 ships.
+Core protocol and archive tests use local MockWebServer fixtures. The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
-
-"OPlus", "OnePlus", "OxygenOS", and "ColorOS" are trademarks of their
-respective owners. This project is independent and not affiliated with or
-endorsed by OPlus/OnePlus.
+Apache-2.0. See [LICENSE](LICENSE). OPlus, OnePlus, OxygenOS, and ColorOS are trademarks of their respective owners. This project is independent and is not endorsed by OPlus or OnePlus.

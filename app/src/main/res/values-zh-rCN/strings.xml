@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OPlus OTA Studio</string>
+    <string name="about">关于</string>
+    <string name="about_body">适用于 OPPO、OnePlus 和 realme 的非官方 OTA 工具，无需 Root。SHA-256 仅用于校验镜像完整性，应用不验证 OPlus 签名，也不刷写设备或修补启动镜像。</string>
+    <string name="close">关闭</string>
+    <string name="lookup">查询 OTA 更新</string>
+    <string name="ota_version">OTA 版本号</string>
+    <string name="detect_device">重新识别本机</string>
+    <string name="clear_version">清空输入</string>
+    <string name="device_not_detected">无法读取本机 OTA 版本号，请手动输入。</string>
+    <string name="region_option">%1$s（%2$s）</string>
+    <string name="stable">正式</string>
+    <string name="taste">尝鲜</string>
+    <string name="show_advanced">展开高级参数</string>
+    <string name="hide_advanced">收起高级参数</string>
+    <string name="model">机型 Model</string>
+    <string name="auto_model">留空时从 OTA 版本号推导</string>
+    <string name="carrier">运营商 nvCarrier</string>
+    <string name="imei">IMEI（可选）</string>
+    <string name="imei_hint">只在本机计算 SHA-256，不写入历史。</string>
+    <string name="query">查询更新</string>
+    <string name="querying">查询中…</string>
+    <string name="history">查询历史</string>
+    <string name="clear_history">清空历史</string>
+    <string name="history_entry">%1$s · %2$s · %3$s</string>
+    <string name="history_failed">无法保存历史记录的更改。</string>
+    <string name="invalid_request">请检查 OTA 版本号与高级参数。</string>
+    <string name="no_update">该配置暂无可用更新。</string>
+    <string name="query_network_error">无法连接 OTA 服务器，请检查网络后重试。</string>
+    <string name="query_protocol_error">OTA 响应格式无效或解密失败。</string>
+    <string name="query_server_error">OTA 服务器返回代码 %1$s。%2$s</string>
+    <string name="result">发现更新</string>
+    <string name="ota_version_value">OTA 版本号：%1$s</string>
+    <string name="os_version">系统版本：%1$s</string>
+    <string name="android_version">Android 版本：%1$s</string>
+    <string name="security_patch">安全补丁：%1$s</string>
+    <string name="published_time">发布时间：%1$s</string>
+    <string name="build_time">构建时间：%1$s</string>
+    <string name="components">组件包</string>
+    <string name="primary_packet">主包</string>
+    <string name="component_packet">组件包 %1$d</string>
+    <string name="md5">MD5：%1$s</string>
+    <string name="resolving">正在解析 CDN 直链…</string>
+    <string name="resolve_failed">无法解析 CDN 直链。</string>
+    <string name="link_expired">直链已过期，请重新解析。</string>
+    <string name="link_expiring">直链即将过期</string>
+    <string name="link_ready">CDN 直链已就绪</string>
+    <string name="link_pending">等待解析 CDN 直链</string>
+    <string name="expires_at">过期时间：%1$s</string>
+    <string name="resolve_again">重新解析</string>
+    <string name="copy_link">复制直链</string>
+    <string name="copied">已复制直链。</string>
+    <string name="copy_failed">无法复制直链。</string>
+    <string name="system_download">系统下载</string>
+    <string name="download_queued">已加入系统下载。</string>
+    <string name="download_fallback">系统下载不可用，已在浏览器打开。</string>
+    <string name="download_failed">无法启动下载，请复制直链。</string>
+    <string name="open_browser">在浏览器打开</string>
+    <string name="browser_failed">无法在浏览器打开此链接。</string>
+    <string name="update_log">更新日志</string>
+    <string name="log_failed">无法加载更新日志。</string>
+    <string name="view_partitions">提取分区</string>
+    <string name="partitions">Payload 分区</string>
+    <string name="search_partitions">搜索分区</string>
+    <string name="partitions_failed">无法通过 HTTP Range 读取 payload.bin。请重试或重新解析直链。</string>
+    <string name="no_partitions">没有匹配的分区。</string>
+    <string name="retry">重试</string>
+    <string name="unknown_size">大小未知</string>
+    <string name="sha_prefix">SHA-256：%1$s…</string>
+    <string name="extract_partition">提取</string>
+    <string name="extracting_partition">正在提取 %1$s…</string>
+    <string name="verifying">正在校验并保存 %1$s…</string>
+    <string name="partition_saved">SHA-256 校验通过。已保存到 %1$s</string>
+    <string name="cancel">取消</string>
+    <string name="extraction_cancelled">已取消提取。</string>
+    <string name="delta_not_supported">该分区需要增量差分操作，请选择全量 OTA 包。</string>
+    <string name="operation_not_supported">该分区使用了暂不支持的操作。</string>
+    <string name="partition_missing_hash">缺少镜像大小或 SHA-256。</string>
+    <string name="partition_hash_mismatch">SHA-256 校验失败，已清除未完成的文件。</string>
+    <string name="extraction_failed">提取失败，请检查链接、网络与可用空间。</string>
+    <string-array name="region_names">
+        <item>中国大陆</item>
+        <item>欧洲</item>
+        <item>印度</item>
+        <item>新加坡</item>
+        <item>全球／美国</item>
+        <item>俄罗斯</item>
+        <item>土耳其</item>
+        <item>泰国</item>
+        <item>印尼</item>
+        <item>中国台湾</item>
+        <item>马来西亚</item>
+        <item>越南</item>
+    </string-array>
+</resources>

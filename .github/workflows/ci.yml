@@ -8,7 +8,6 @@ on:
 
 jobs:
   build-and-test:
-    name: Build, test, and lint
     runs-on: ubuntu-latest
 
     steps:
@@ -33,17 +32,13 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-37.0 build-tools;36.0.0'
 
-      - name: Assemble debug
-        run: ./gradlew assembleDebug --stacktrace
-
-      - name: Run unit tests
-        run: ./gradlew test --stacktrace
-
-      - name: Lint debug
-        run: ./gradlew lintDebug --stacktrace
+      - name: Test, lint, and assemble debug
+        run: ./gradlew :core-ota:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
 
       - name: Upload test results
         if: always()
