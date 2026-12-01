@@ -22,9 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "oplus-ota-studio"
 
-// Frontend modules (v0.0). Backend modules core-ota / core-download / core-storage
-// will be included by codex once they land.
-include(":app")
-include(":core-model")
-include(":feature-lookup")
-include(":feature-downloads")
+include(":core-ota", ":app")
