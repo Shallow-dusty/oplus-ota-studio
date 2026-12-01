@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-// Restrained Material 3 palette (spec §6: "serious utility, not a landing page").
+// Brand-neutral fallback on devices without dynamic Material 3 colors.
 private val LightColors = lightColorScheme(
     primary = Color(0xFF1B5E20),
     secondary = Color(0xFF455A64),

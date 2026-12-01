@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OPlus OTA Studio</string>
+    <string name="about">About</string>
+    <string name="about_body">Unofficial tool for OPPO, OnePlus and realme OTA packages. No root required. SHA-256 checks image integrity only. The app does not verify OPlus signatures, flash devices, or patch boot images.</string>
+    <string name="close">Close</string>
+    <string name="lookup">Find an OTA update</string>
+    <string name="ota_version">OTA version</string>
+    <string name="detect_device">Detect this device</string>
+    <string name="clear_version">Clear input</string>
+    <string name="device_not_detected">OTA version unavailable on this device. Enter it manually.</string>
+    <string name="region_option">%1$s (%2$s)</string>
+    <string name="stable">Stable</string>
+    <string name="taste">Early access</string>
+    <string name="show_advanced">Show advanced options</string>
+    <string name="hide_advanced">Hide advanced options</string>
+    <string name="model">Device model</string>
+    <string name="auto_model">Derived from OTA version</string>
+    <string name="carrier">Carrier (nvCarrier)</string>
+    <string name="imei">IMEI (optional)</string>
+    <string name="imei_hint">Hashed on this device and never saved in history.</string>
+    <string name="query">Check for update</string>
+    <string name="querying">Checking…</string>
+    <string name="history">Query history</string>
+    <string name="clear_history">Clear history</string>
+    <string name="history_entry">%1$s · %2$s · %3$s</string>
+    <string name="history_failed">Could not save changes to history.</string>
+    <string name="invalid_request">Check the OTA version and advanced options.</string>
+    <string name="no_update">No update found for this configuration.</string>
+    <string name="query_network_error">Could not reach the OTA server. Check your connection and retry.</string>
+    <string name="query_protocol_error">The OTA response is invalid or could not be decrypted.</string>
+    <string name="query_server_error">OTA server returned code %1$s. %2$s</string>
+    <string name="result">Update found</string>
+    <string name="ota_version_value">OTA version: %1$s</string>
+    <string name="os_version">OS version: %1$s</string>
+    <string name="android_version">Android: %1$s</string>
+    <string name="security_patch">Security patch: %1$s</string>
+    <string name="published_time">Published: %1$s</string>
+    <string name="build_time">Built: %1$s</string>
+    <string name="components">Component packages</string>
+    <string name="primary_packet">Primary package</string>
+    <string name="component_packet">Component %1$d</string>
+    <string name="md5">MD5: %1$s</string>
+    <string name="resolving">Resolving CDN link…</string>
+    <string name="resolve_failed">Could not resolve the CDN link.</string>
+    <string name="link_expired">Link expired. Resolve it again.</string>
+    <string name="link_expiring">Link expires soon</string>
+    <string name="link_ready">CDN link ready</string>
+    <string name="link_pending">CDN link pending</string>
+    <string name="expires_at">Expires: %1$s</string>
+    <string name="resolve_again">Resolve again</string>
+    <string name="copy_link">Copy link</string>
+    <string name="copied">Link copied.</string>
+    <string name="copy_failed">Could not copy the link.</string>
+    <string name="system_download">System download</string>
+    <string name="download_queued">Added to system downloads.</string>
+    <string name="download_fallback">System download unavailable. Opened the browser.</string>
+    <string name="download_failed">Download unavailable. Copy the link instead.</string>
+    <string name="open_browser">Open in browser</string>
+    <string name="browser_failed">Could not open the link in a browser.</string>
+    <string name="update_log">Update log</string>
+    <string name="log_failed">Could not load the update log.</string>
+    <string name="view_partitions">View partitions</string>
+    <string name="partitions">Payload partitions</string>
+    <string name="search_partitions">Search partitions</string>
+    <string name="partitions_failed">Could not read payload.bin using HTTP Range. Try again or refresh the link.</string>
+    <string name="no_partitions">No matching partitions.</string>
+    <string name="retry">Retry</string>
+    <string name="unknown_size">Size unavailable</string>
+    <string name="sha_prefix">SHA-256: %1$s…</string>
+    <string name="extract_partition">Extract</string>
+    <string name="extracting_partition">Extracting %1$s…</string>
+    <string name="verifying">Verifying and saving %1$s…</string>
+    <string name="partition_saved">SHA-256 verified. Saved to %1$s</string>
+    <string name="cancel">Cancel</string>
+    <string name="extraction_cancelled">Extraction cancelled.</string>
+    <string name="delta_not_supported">This partition needs a delta operation. Select a full OTA package.</string>
+    <string name="operation_not_supported">This payload operation is unsupported.</string>
+    <string name="partition_missing_hash">Missing image size or SHA-256.</string>
+    <string name="partition_hash_mismatch">SHA-256 mismatch. The incomplete file was removed.</string>
+    <string name="extraction_failed">Extraction failed. Check the link, connection and free space.</string>
+    <string-array name="region_names">
+        <item>Mainland China</item>
+        <item>Europe</item>
+        <item>India</item>
+        <item>Singapore</item>
+        <item>Global / US</item>
+        <item>Russia</item>
+        <item>Türkiye</item>
+        <item>Thailand</item>
+        <item>Indonesia</item>
+        <item>Taiwan</item>
+        <item>Malaysia</item>
+        <item>Vietnam</item>
+    </string-array>
+</resources>
