@@ -41,4 +41,4 @@ The authoritative spec is [v2-lite requirements](docs/specs/v2-lite-requirements
 - Stage with explicit paths (`git add <files>`), not `git add -A`, so unrelated edits don't leak into a commit.
 - Before committing, run `git status` + `git diff --cached --stat` to confirm the staged set is exactly one logical unit.
 - If `git status` shows unrelated changes, leave them unstaged for a later commit.
-- Sign commits with the configured Git SSH signing agent. If signing is unavailable, leave the verified slice staged for the main session. Never bypass signing. Do not push or operate remote PRs as part of the v2-lite refactor.
+- Sign commits with the configured Git SSH signing agent. If signing is unavailable, leave the verified slice staged for the main session. Never bypass signing. Push branches and operate remote PRs only with explicit authorization.

@@ -1,10 +1,12 @@
-# OPlus OTA Studio Design and Delivery Plan
+# OPlus OTA Studio Design and Delivery Plan (archived)
+
+> **Retired:** This seven-module design described the v0.0 prototype. Use the [v2-lite requirements](../../specs/v2-lite-requirements.md) for current development and acceptance criteria.
 
 ## Goal
 
 Build a new mobile-first OTA utility for OPlus/OnePlus devices. The first version runs entirely on the phone and covers device detection, OTA profile setup, package lookup, download, resume, verification, and clear status feedback. A later PC companion can use ADB to automate setup and export logs, but it is not part of the first build.
 
-This document is both the product design and the delivery source of truth. If a requirement below cannot be implemented, tested, or evidenced in a small revertable commit, split it into a smaller milestone before coding.
+This document records the original product design and delivery plan.
 
 ## Product Boundary
 

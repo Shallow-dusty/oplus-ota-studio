@@ -1,5 +1,7 @@
 # OPlus OTA Studio · v2-lite
 
+**Current baseline:** v2-lite replaces the v0.0 prototype and its seven-module design. The old implementation and design are retired and kept only for historical reference.
+
 An unofficial native Android utility for OPPO, OnePlus, and realme OTA packages. Use it to:
 
 - Check for encrypted OTA updates across 12 regions and four server pools, on stable or early access channels. Detect the local OTA version or enter it manually.
